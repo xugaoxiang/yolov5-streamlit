@@ -36,6 +36,11 @@ def detect(opt, save_img=False):
     # Load model
     model = attempt_load(weights, map_location=device)  # load FP32 model
     stride = int(model.stride.max())  # model stride
+    # Backward compatibility for checkpoints saved with older PyTorch versions
+    for module in model.modules():
+        if isinstance(module, torch.nn.Upsample) and not hasattr(module, 'recompute_scale_factor'):
+            module.recompute_scale_factor = False
+
     imgsz = check_img_size(imgsz, s=stride)  # check img_size
     if half:
         model.half()  # to FP16
